@@ -1,0 +1,19 @@
+# Generated reports and library data (never upload personal ROM library info)
+output/
+roms/
+*.xlsx
+*_to_delete.txt
+output.txt
+filtered_games.txt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+*~
+*.swp
