@@ -23,11 +23,18 @@ def clean_cell(value: object) -> str:
     return "" if text.lower() == "nan" else text
 
 
-def build_svg(full_name: str, release: str, generation: str, category: str, manufacturer: str) -> str:
+def build_svg(
+    full_name: str,
+    release: str,
+    generation: str,
+    category: str,
+    manufacturer: str,
+    installation: str = "",
+) -> str:
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg"
      width="1200"
-     height="260">
+     height="305">
 
     <rect width="100%" height="100%" fill="none"/>
 
@@ -37,32 +44,39 @@ def build_svg(full_name: str, release: str, generation: str, category: str, manu
           fill="white">{escape(full_name)}
     </text>
 
-    <text x="0" y="100"
+    <text x="0" y="95"
           font-family="Red Hat Display"
           font-size="28"
           fill="white">
         Release: {escape(release)}
     </text>
 
-    <text x="0" y="145"
+    <text x="0" y="140"
           font-family="Red Hat Display"
           font-size="28"
           fill="white">
         Generation: {escape(generation)}
     </text>
 
-    <text x="0" y="190"
+    <text x="0" y="185"
           font-family="Red Hat Display"
           font-size="28"
           fill="white">
         Category: {escape(category)}
     </text>
 
-    <text x="0" y="235"
+    <text x="0" y="230"
           font-family="Red Hat Display"
           font-size="28"
           fill="white">
         Manufacturer: {escape(manufacturer)}
+    </text>
+
+    <text x="0" y="275"
+          font-family="Red Hat Display"
+          font-size="28"
+          fill="white">
+        Installation: {escape(installation)}
     </text>
 
 </svg>
@@ -101,16 +115,20 @@ def main() -> int:
     missing_xlsx = [name for name in sorted(theme_folders) if name not in xlsx_systems]
     conversion_errors = []
 
+    skip_custom_media = {"movies", "series", "animations", "documentaries"}
     for short_name, row in xlsx_systems.items():
+        if short_name in skip_custom_media:
+            continue
         if short_name not in theme_folders:
             missing_folder.append(short_name)
             continue
 
         full_name = clean_cell(row.get("Full name/alternative names"))
         release = clean_cell(row.get("Release period"))
-        generation = clean_cell(row.get("Generation"))
+        generation = clean_cell(row.get("Generation (For Batocera Menu)")) or clean_cell(row.get("Generation"))
         category = clean_cell(row.get("Category"))
         manufacturer = clean_cell(row.get("Manufacturer"))
+        installation = clean_cell(row.get("Installation")) or "Batocera"
 
         if args.dry_run:
             generated.append(short_name)
@@ -119,7 +137,7 @@ def main() -> int:
         inc_folder = theme_folders[short_name] / "_inc"
         inc_folder.mkdir(exist_ok=True)
         svg_file = inc_folder / "system-info.svg"
-        svg_file.write_text(build_svg(full_name, release, generation, category, manufacturer), encoding="utf-8")
+        svg_file.write_text(build_svg(full_name, release, generation, category, manufacturer, installation), encoding="utf-8")
 
         try:
             print(f"Running Inkscape for {full_name}...")
